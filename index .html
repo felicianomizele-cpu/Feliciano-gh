@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise Management System | Powered by Primavera Tech</title>
+    <!-- Bibliotecas Externas -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        :root {
+            --prim-dark: #1a1c1e;
+            --prim-blue: #005a9e;
+            --prim-accent: #0078d4;
+            --bg-light: #f3f2f1;
+            --sidebar-width: 240px;
+            --topbar-height: 48px;
+            --border: #edebe9;
+        }
+
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg-light); color: #323130; overflow: hidden; }
+
+        /* --- LAYOUT ESTRUTURAL --- */
+        .app-container { display: grid; grid-template-columns: var(--sidebar-width) 1fr; height: 100vh; }
+
+        /* Sidebar Profissional */
+        aside { background: var(--prim-dark); color: #fff; display: flex; flex-direction: column; }
+        .logo-area { height: var(--topbar-height); background: #000; display: flex; align-items: center; padding: 0 20px; font-weight: 600; letter-spacing: 1px; color: var(--prim-accent); }
+
+        .nav-group { padding: 20px 0; flex-grow: 1; overflow-y: auto; }
+        .nav-item { padding: 12px 20px; display: flex; align-items: center; cursor: pointer; transition: 0.2s; color: #adb5bd; font-size: 14px; }
+        .nav-item i { width: 25px; font-size: 18px; margin-right: 10px; }
+        .nav-item:hover { background: #2d2f31; color: #fff; }
+        .nav-item.active { background: var(--prim-blue); color: #fff; border-left: 4px solid #fff; }
+
+        /* Main Content */
+        main { display: flex; flex-direction: column; overflow: hidden; }
+
+        /* Top Bar & Abas */
+        .top-bar { height: var(--topbar-height); background: #fff; border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 20px; justify-content: space-between; }
+        .tabs-bar { height: 40px; background: #faf9f8; border-bottom: 1px solid var(--border); display: flex; align-items: flex-end; padding: 0 10px; }
+        .tab { padding: 8px 20px; background: #f3f2f1; border: 1px solid var(--border); border-bottom: none; margin-right: 4px; font-size: 12px; cursor: pointer; border-radius: 4px 4px 0 0; display: flex; align-items: center; }
+        .tab.active { background: #fff; font-weight: 600; color: var(--prim-blue); border-top: 2px solid var(--prim-blue); }
+        .tab i { margin-left: 10px; font-size: 10px; opacity: 0.5; }
+
+        /* Workspace */
+        #workspace { flex-grow: 1; padding: 20px; overflow-y: auto; position: relative; }
+
+        /* Estilo das Tabelas (DataGrid) */
+        .data-card { background: #fff; border-radius: 2px; box-shadow: 0 1.6px 3.6px 0 rgba(0,0,0,0.1); padding: 20px; margin-bottom: 20px; }
+        .grid-controls { display: flex; justify-content: space-between; margin-bottom: 15px; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th { background: #faf9f8; text-align: left; padding: 12px; border-bottom: 2px solid var(--border); color: #605e5c; font-weight: 600; }
+        td { padding: 12px; border-bottom: 1px solid var(--border); }
+        tr:hover { background: #f3f2f1; }
+
+        /* Botões Estilo Office/Primavera */
+        .btn { padding: 8px 16px; border-radius: 2px; border: 1px solid var(--border); cursor: pointer; font-size: 13px; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-primary { background: var(--prim-blue); color: #fff; border: none; }
+        .btn-primary:hover { background: var(--prim-accent); }
+
+        /* Status Bar */
+        footer { height: 25px; background: var(--prim-blue); color: #fff; font-size: 11px; display: flex; align-items: center; padding: 0 15px; justify-content: space-between; }
+
+        .badge { padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: bold; }
+        .badge-success { background: #dff6dd; color: #107c10; }
+        .badge-warning { background: #fff4ce; color: #797775; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <!-- Navegação Lateral -->
+    <aside>
+        <div class="logo-area">PRIMAVERA <span style="color:#fff; margin-left:5px">ERP</span></div>
+        <div class="nav-group">
+            <div class="nav-item active" onclick="loadModule('Dashboard')">
+                <i class="fa-solid fa-chart-line"></i> Dashboard Global
+            </div>
+            <div class="nav-item" onclick="loadModule('Vendas')">
+                <i class="fa-solid fa-cart-shopping"></i> Vendas e Faturação
+            </div>
+            <div class="nav-item" onclick="loadModule('RH')">
+                <i class="fa-solid fa-users"></i> Recursos Humanos
+            </div>
+            <div class="nav-item" onclick="loadModule('Stock')">
+                <i class="fa-solid fa-boxes-stacked"></i> Inventário e Stocks
+            </div>
+            <div class="nav-item" onclick="loadModule('Financeiro')">
+                <i class="fa-solid fa-file-invoice-dollar"></i> Contabilidade
+            </div>
+        </div>
+    </aside>
+
+    <!-- Área de Conteúdo -->
+    <main>
+        <header class="top-bar">
+            <div class="search-box">
+                <i class="fa fa-search" style="color: #605e5c"></i>
+                <input type="text" placeholder="Procurar transações, clientes..." style="border:none; outline:none; margin-left:10px; width:300px">
+            </div>
+            <div class="user-profile">
+                <span style="font-size: 13px; margin-right: 15px;">Suporte Técnico Especializado</span>
+                <i class="fa-regular fa-circle-user" style="font-size: 20px; vertical-align: middle;"></i>
+            </div>
+        </header>
+
+        <div class="tabs-bar" id="tabs-container">
+            <div class="tab active">Explorador de Gestão</div>
+        </div>
+
+        <div id="workspace">
+            <!-- O conteúdo será carregado dinamicamente aqui -->
+        </div>
+
+        <footer>
+            <div><i class="fa fa-database"></i> Ligado: DB_PROD_ANGOLA | Empresa: SOLUÇÕES MODERNAS LDA</div>
+            <div>Utilizador: ADMIN | 14/05/2026 18:18</div>
+        </footer>
+    </main>
+</div>
+
+<script>
+    // Mock de dados para simular as funções do software
+    const modules = {
+        'Dashboard': `
+            <div class="grid-controls"><h2>Resumo Executivo</h2></div>
+            <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:20px; margin-bottom:20px;">
+                <div class="data-card"><h5>Vendas Mensais</h5><h2 style="color:var(--prim-blue)">4.250.000 Kz</h2><small style="color:green">↑ 12% vs mês anterior</small></div>
+                <div class="data-card"><h5>Pendentes Cobrança</h5><h2 style="color:#a4262c">890.200 Kz</h2><small>15 faturas vencidas</small></div>
+                <div class="data-card"><h5>Colaboradores Ativos</h5><h2>54</h2><small>RH - Processamento OK</small></div>
+                <div class="data-card"><h5>Saúde Financeira</h5><h2 style="color:var(--prim-blue)">Excelente</h2><small>Auditoria 2026 concluída</small></div>
+            </div>
+            <div class="data-card"><canvas id="mainChart" height="100"></canvas></div>
+        `,
+        'Vendas': `
+            <div class="grid-controls">
+                <h2>Explorador de Vendas</h2>
+                <div>
+                    <button class="btn btn-primary"><i class="fa fa-plus"></i> Nova Fatura</button>
+                    <button class="btn"><i class="fa fa-print"></i> Imprimir Listagem</button>
+                </div>
+            </div>
+            <div class="data-card">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Série/Número</th>
+                            <th>Entidade</th>
+                            <th>Data Doc.</th>
+                            <th>Valor Total</th>
+                            <th>Estado ERP</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>FT 2026/124</td><td>Distribuidora Luanda Sul</td><td>14/05/2026</td><td>1.200.000,00 Kz</td><td><span class="badge badge-success">Assinada</span></td></tr>
+                        <tr><td>FT 2026/125</td><td>Minimercado Alvalade</td><td>14/05/2026</td><td>45.200,00 Kz</td><td><span class="badge badge-warning">Rascunho</span></td></tr>
+                        <tr><td>VD 2026/88</td><td>Consumidor Final</td><td>13/05/2026</td><td>5.000,00 Kz</td><td><span class="badge badge-success">Liquidada</span></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        `
+    };
+
+    function loadModule(name) {
+        const workspace = document.getElementById('workspace');
+        // Atualiza estilo do menu
+        document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+        event.currentTarget.classList.add('active');
+
+        // Carrega conteúdo
+        workspace.innerHTML = modules[name] || `<h2>Módulo ${name}</h2><p>Ambiente seguro e otimizado em fase de carregamento...</p>`;
+        
+        if(name === 'Dashboard') renderChart();
+    }
+
+    function renderChart() {
+        const ctx = document.getElementById('mainChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai'],
+                datasets: [{
+                    label: 'Fluxo de Caixa 2026',
+                    data: [12, 19, 15, 25, 32],
+                    borderColor: '#0078d4',
+                    tension: 0.3,
+                    fill: true,
+                    backgroundColor: 'rgba(0, 120, 212, 0.1)'
+                }]
+            },
+            options: { responsive: true }
+        });
+    }
+
+    // Inicialização
+    window.onload = () => loadModule('Dashboard');
+</script>
+
+</body>
+</html>
